@@ -1,20 +1,20 @@
 const addNum = function (x, y){
-    return x + y
+    return Math.round((x + y) * 10000000) / 10000000
 }
 
 const subNum = function (x, y){
-    return x - y
+    return Math.round((x - y) * 10000000) / 10000000
 }
 
 const multNum = function (x, y){
-    return x * y
+    return Math.round((x * y) * 10000000) / 10000000
 }
 
 const divNum = function (x, y){
     if (y === 0){
         return "You can't divide by 0!"
     } else {
-        return x / y
+        return Math.round((x / y) * 10000000) / 10000000
     }
 }
 
@@ -34,30 +34,35 @@ let operate = function (x, y, op) {
 let parseNum = function (str) {
     if (str.includes("+")) {
       let numArr = str.split("+");
-      return numArr  ;
-    } else if (str.includes("-")) {
-        let numArr = str.split("-")
-        return numArr
+      return numArr;
     } else if (str.includes("*")) {
         let numArr = str.split("*")
         return numArr;
     }  else if (str.includes("/")) {
         let numArr = str.split("/")
         return numArr
+    } else if (str.includes("-")){
+        let numArr = str.split("-")
+        if (str.substring(0, 1) == "-"){
+            numArr[1] = "-" + numArr[1]
+            numArr.shift()
+            console.log(numArr)
+        }
+        return numArr
     }
 }
 
 let parseOp = function (str) {
-    if (str.includes("+")) {
+    if (str.substring(1, str.length).includes("+")) {
       let op = "+";
       return op;
-    } else if (str.includes("-")) {
+    } else if (str.substring(1, str.length).includes("-" )) {
         let op = "-";
         return op;
-    } else if (str.includes("*")) {
+    } else if (str.substring(1, str.length).includes("*" )) {
         let op = "*";
         return op;
-    }  else if (str.includes("/")) {
+    }  else if (str.substring(1, str.length).includes("/" )) {
         let op = "/";
         return op;
     }
@@ -66,9 +71,64 @@ let parseOp = function (str) {
 /*let operation = prompt("Please enter your operation:");
 let cleanOp = operation.replace(/\s/g, '');*/
 
-let operation = ""
-let screen = document.querySelector("#screen")
+let operation = "";
+let screen = document.querySelector("#screen");
+let opTrigger = 0;
 
+let numClick = function (num) {
+    if (operation == "0" || operation == "You can't divide by 0!" || operation == NaN){
+        operation = ""
+        operation += num
+        screen.textContent = operation
+        console.log(operation)
+    } else {
+    operation += num
+    screen.textContent = operation
+    console.log(operation)
+    }
+}
+
+let opClick = function (op) {
+    let tempStr = operation.toString()
+    operation = tempStr
+    if (operation == "You can't divide by 0!" ){
+        operation = ""
+    } else if (["+", "-", "*", "/"]
+        .some(operator => operation.substring(operation.length - 1, operation.length))) {
+        tempStr = operation.substring(0, operation.length - 1)
+        tempStr += op
+        operation = tempStr
+        screen.textContent = operation
+        console.log(operation)
+    } else if ((operation.substring(1, operation.length).includes("+") ||
+        operation.substring(1, operation.length).includes("-") ||
+        operation.substring(1, operation.length).includes("*") ||
+        operation.substring(1, operation.length).includes("/"))) {
+            equalsClick()
+            if (operation != "You can't divide by 0!"){
+               operation += op
+                screen.textContent = operation
+                console.log(operation) 
+            }
+    } else if ((operation) || op !== "-"){
+        operation += op
+        screen.textContent = operation
+        console.log(operation)
+    }
+}
+
+let equalsClick = function () {
+    let x = Number(parseNum(operation)[0])
+    console.log(x)
+    let y = Number(parseNum(operation)[1])
+    console.log(y)
+    let op = parseOp(operation)
+    console.log(op)
+    operation = operate(x, y, op)
+    opTrigger++
+    screen.textContent = operation
+    console.log(operation)
+}
 let clear = document.querySelector("#reset")
 reset.addEventListener('click', () => {
     operation = ""
@@ -76,86 +136,41 @@ reset.addEventListener('click', () => {
     console.log(operation)
 })
 let seven = document.querySelector("#seven")
-seven.addEventListener('click', () => {
-    operation += '7'
-    screen.textContent = operation
-    console.log(operation)
-})
+seven.addEventListener('click', () => numClick('7'))
+
 let eight = document.querySelector("#eight")
-eight.addEventListener('click', () => {
-    operation += '8'
-    screen.textContent = operation
-    console.log(operation)
-})
+eight.addEventListener('click', () => numClick('8'))
+
 let nine = document.querySelector("#nine")
-nine.addEventListener('click', () => {
-    operation += '9'
-    screen.textContent = operation
-    console.log(operation)
-})
+nine.addEventListener('click', () => numClick('9'))
+
 let add = document.querySelector("#add")
-add.addEventListener('click', () => {
-    if (!operation){
-        operation = ""
-    } else {
-    operation += '+'
-    screen.textContent = operation
-    console.log(operation)}
-})
+add.addEventListener('click', () => opClick("+"))
+
 let four = document.querySelector("#four")
-four.addEventListener('click', () => {
-    operation += '4'
-    screen.textContent = operation
-    console.log(operation)
-})
+four.addEventListener('click', () => numClick('4'))
+
 let five = document.querySelector("#five")
-five.addEventListener('click', () => {
-    operation += '5'
-    screen.textContent = operation
-    console.log(operation)
-})
+five.addEventListener('click', () => numClick('5'))
+
 let six = document.querySelector("#six")
-six.addEventListener('click', () => {
-    operation += '6'
-    screen.textContent = operation
-    console.log(operation)
-})
+six.addEventListener('click', () => numClick('6'))
+
 let sub = document.querySelector("#sub")
-sub.addEventListener('click', () => {
-    if (!operation){
-        operation = ""
-    } else {
-    operation += '-'
-    screen.textContent = operation
-    console.log(operation)}
-})
+sub.addEventListener('click', () => opClick("-"))
+
 let one = document.querySelector("#one")
-one.addEventListener('click', () => {
-    operation += '1'
-    screen.textContent = operation
-    console.log(operation)
-})
+one.addEventListener('click', () => numClick('1'))
+
 let two = document.querySelector("#two")
-two.addEventListener('click', () => {
-    operation += '2'
-    screen.textContent = operation
-    console.log(operation)
-})
+two.addEventListener('click', () => numClick('2'))
+
 let three= document.querySelector("#three")
-three.addEventListener('click', () => {
-    operation += '3'
-    screen.textContent = operation
-    console.log(operation)
-})
+three.addEventListener('click', () => numClick('3'))
+
 let mult = document.querySelector("#mult")
-mult.addEventListener('click', () => {
-    if (!operation){
-        operation = ""
-    } else {
-    operation += '*'
-    screen.textContent = operation
-    console.log(operation)}
-})
+mult.addEventListener('click', () => opClick("*"))
+
 let del = document.querySelector("#delete")
 del.addEventListener('click', () => {
     let tempStr = ""
@@ -168,36 +183,13 @@ del.addEventListener('click', () => {
 })
 let zero = document.querySelector("#zero")
 zero.addEventListener('click', () => {
-    operation += '0'
-    screen.textContent = operation
-    console.log(operation)
+    if (operation != "0") {
+        (numClick('0'))
+    }
 })
+
 let equals = document.querySelector("#equals")
-equals.addEventListener('click', () => {
-    operation += '='
-    screen.textContent = operation
-    console.log(operation)
-})
+equals.addEventListener('click', () => equalsClick())
+
 let div = document.querySelector("#div")
-div.addEventListener('click', () => {
-    if (!operation){
-        operation = ""
-    } else {
-    operation += '/'
-    screen.textContent = operation
-    console.log(operation)}
-})
-
-
-
-
-
-/*let x = Number(parseNum(cleanOp)[0])
-console.log(x)
-let y = Number(parseNum(cleanOp)[1])
-console.log(y)
-let op = parseOp(cleanOp)
-console.log(op)
-
-console.log(operate(x, y, op))*/
-
+div.addEventListener('click', () => opClick("/"))
